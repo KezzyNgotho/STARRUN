@@ -14,8 +14,7 @@ export const PushUniversalButton: React.FC = () => {
     balance, 
     connectWallet, 
     disconnectWallet, 
-    isConnecting,
-    chainId 
+    isConnecting
   } = usePushWalletContext();
 
   const handleConnect = async () => {

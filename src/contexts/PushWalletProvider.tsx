@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { ethers } from 'ethers';
-import { CONTRACT_ADDRESSES, PUSH_CHAIN_CONFIG } from '../config/contracts';
+import { PUSH_CHAIN_CONFIG } from '../config/contracts';
 
 interface PushWalletContextType {
   // State

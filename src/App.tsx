@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { 
   PushUniversalWalletProvider,
   PushUniversalAccountButton,
@@ -11,10 +11,22 @@ const AppContent = () => {
   const context = usePushWalletContext();
   
   useEffect(() => {
+    console.log('🔍 AppContent - Wallet context:', context);
+    console.log('🔍 AppContent - Universal Account:', context?.universalAccount);
+    console.log('🔍 AppContent - Connection Status:', context?.connectionStatus);
+    
+    // Use connectionStatus to determine if connected
+    const isConnected = context?.connectionStatus === 'connected' && context?.universalAccount !== null;
+    
     // Expose wallet to global scope for walletBridge.js
-    if (context?.account) {
-      window.pushWallet = context.account;
-      window.metaMaskWallet = context.account;
+    if (isConnected) {
+      console.log('✅ Wallet connected, exposing to global scope');
+      (window as any).pushWallet = context;
+      (window as any).metaMaskWallet = context;
+      (window as any).isWalletConnected = true;
+    } else {
+      console.log('❌ Wallet not connected');
+      (window as any).isWalletConnected = false;
     }
     
     // Update UI based on wallet connection state
@@ -22,12 +34,12 @@ const AppContent = () => {
       const connectButtons = document.querySelectorAll('.connectButton');
       const walletStatusElements = document.querySelectorAll('#walletStatus, #walletRewardStatus, #walletStatusText');
       
-      if (context?.account?.address) {
-        // Wallet is connected - hide connect buttons and update status
+      if (isConnected) {
+        console.log('✅ Wallet connected - hiding buttons');
+        
+        // Wallet is connected - hide ALL connect buttons
         connectButtons.forEach(btn => {
-          if (btn.classList.contains('walletDisconnected')) {
-            btn.classList.add('hide');
-          }
+          (btn as HTMLElement).style.display = 'none';
         });
         
         walletStatusElements.forEach(el => {
@@ -38,10 +50,10 @@ const AppContent = () => {
           }
         });
         
-        // Show wallet address
+        // Show wallet address if available
         const walletAddressText = document.getElementById('walletAddressText');
-        if (walletAddressText && context.account.address) {
-          const shortAddress = `${context.account.address.slice(0, 6)}...${context.account.address.slice(-4)}`;
+        if (walletAddressText && context?.universalAccount?.address) {
+          const shortAddress = `${context.universalAccount.address.slice(0, 6)}...${context.universalAccount.address.slice(-4)}`;
           walletAddressText.textContent = shortAddress;
         }
         
@@ -52,9 +64,11 @@ const AppContent = () => {
           walletStatusIndicator.classList.add('connected');
         }
       } else {
+        console.log('❌ Wallet not connected - showing buttons');
+        
         // Wallet is not connected - show connect buttons
         connectButtons.forEach(btn => {
-          btn.classList.remove('hide');
+          (btn as HTMLElement).style.display = '';
         });
         
         walletStatusElements.forEach(el => {
@@ -80,14 +94,14 @@ const AppContent = () => {
       }
     };
     
-    // Update UI initially and whenever account changes
+    // Update UI initially
     updateWalletUI();
     
     // Update UI periodically to catch changes
     const updateInterval = setInterval(updateWalletUI, 1000);
     
     return () => clearInterval(updateInterval);
-  }, [context?.account]);
+  }, [context?.connectionStatus, context?.universalAccount]);
   
   return (
     <div className="App">

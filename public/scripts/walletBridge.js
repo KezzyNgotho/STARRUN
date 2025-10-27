@@ -153,20 +153,35 @@ window.addEventListener('DOMContentLoaded', function() {
   window.connectWallet = async function() {
     console.log('🔌 connectWallet called - triggering Push UI Kit button');
     
+    // Check if already connected
+    if (window.isWalletConnected) {
+      console.log('✅ Already connected');
+      return;
+    }
+    
     // Try to find and click the Push UI Kit account button
     const walletArea = document.getElementById('walletArea');
     if (walletArea) {
-      // Look for the Push UI Kit button
-      const buttons = walletArea.querySelectorAll('button');
-      if (buttons.length > 0) {
+      // Look for the Push UI Kit button - try different selectors
+      let button = walletArea.querySelector('button');
+      if (!button) {
+        // Try finding any clickable element
+        button = walletArea.querySelector('[role="button"]');
+      }
+      if (!button && walletArea.children.length > 0) {
+        // Fallback to first child
+        button = walletArea.children[0];
+      }
+      
+      if (button) {
         console.log('✅ Found button in walletArea, clicking it');
-        buttons[0].click();
+        button.click();
         return;
       }
     }
     
-    // If React button not found, show helpful message
-    alert('Please install a Web3 wallet (MetaMask, Coinbase, etc.) and click "Connect Wallet" to get started!');
+    // If button not found, show helpful message
+    alert('Please use the "Connect Wallet" button (top right corner) to connect your wallet!');
   };
 
   // Provide disconnect wallet function

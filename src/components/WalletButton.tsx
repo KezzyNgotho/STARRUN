@@ -40,7 +40,7 @@ export const WalletButton: React.FC = () => {
     };
   }, [isConnected, showWalletSelector]);
 
-  const handleConnect = async (walletType?: string) => {
+  const handleConnect = async () => {
     setLocalConnecting(true);
     try {
       // Try to connect wallet
@@ -84,7 +84,7 @@ export const WalletButton: React.FC = () => {
         
         // Connect the wallet
         console.log('🔗 Now connecting to', walletType);
-        await handleConnect(walletType);
+        await handleConnect();
       } catch (error) {
         console.error('❌ Connection failed:', error);
       }

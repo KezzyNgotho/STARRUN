@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Wallet, X, Zap } from 'lucide-react';
-import { NeonButton } from './ui/neon-button';
 
 interface WalletSelectorProps {
   onSelectWallet: (walletType: string) => void;
