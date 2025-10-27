@@ -1,4 +1,4 @@
-// Particle System for CoinQuest Game
+// Particle System for StarRun Game
 class Particle {
   constructor(x, y, type = 'coin') {
     this.x = x;

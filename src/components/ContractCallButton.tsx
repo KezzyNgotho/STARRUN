@@ -94,7 +94,7 @@ export const SubmitScoreButton: React.FC<{
   className?: string;
 }> = ({ score, onSuccess, onError, className }) => (
   <ContractCallButton
-    contractName="CoinQuestGame"
+    contractName="StarRunGame"
     functionName="submit_game_score"
     functionArgs={[score]}
     onSuccess={onSuccess}
@@ -112,7 +112,7 @@ export const ClaimRewardButton: React.FC<{
   className?: string;
 }> = ({ questId = 1, onSuccess, onError, className }) => (
   <ContractCallButton
-    contractName="CoinQuestGame"
+    contractName="StarRunGame"
     functionName="claim_quest_reward"
     functionArgs={[questId]}
     onSuccess={onSuccess}
@@ -129,7 +129,7 @@ export const BuyLifeButton: React.FC<{
   className?: string;
 }> = ({ onSuccess, onError, className }) => (
   <ContractCallButton
-    contractName="CoinQuestGame"
+    contractName="StarRunGame"
     functionName="buy_lifeline"
     functionArgs={[]}
     onSuccess={onSuccess}

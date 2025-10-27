@@ -25,7 +25,7 @@ const CONTRACTS = [
 // Network configuration
 const TESTNET_URL = 'https://stacks-node-api.testnet.stacks.co';
 
-console.log('🚀 Deploying CoinQuest V3 contracts to Stacks Testnet...');
+console.log('🚀 Deploying StarRun V3 contracts to Stacks Testnet...');
 console.log(`📍 Deployer: ${DEPLOYER_ADDRESS}`);
 
 // Generate deployment commands for manual execution
@@ -36,7 +36,7 @@ function generateDeploymentCommands() {
   console.log('curl -L https://clarinet.io/install.sh | bash');
   console.log('source ~/.bashrc');
   console.log('\n# Navigate to project directory:');
-  console.log('cd /mnt/c/Users/kezie/Desktop/STACKS/coinQuest-react');
+  console.log('cd /mnt/c/Users/kezie/Desktop/STACKS/starrun-react');
   console.log('\n# Deploy contracts:');
   console.log('clarinet deployments apply -p deployments/Testnet.toml');
   

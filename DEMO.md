@@ -1,8 +1,8 @@
-# 🎮 CoinQuest - Demo Script
+# ⭐ StarRun - Demo Script
 
 ## Demo Overview
 
-This demo showcases CoinQuest's blockchain integration, wallet connectivity, and smart contract functionality. The demo is designed to highlight the seamless integration between traditional gaming and Web3 technology.
+This demo showcases StarRun's blockchain integration, wallet connectivity, and smart contract functionality. The demo is designed to highlight the seamless integration between traditional gaming and Web3 technology.
 
 ## Demo Setup
 
@@ -20,9 +20,9 @@ This demo showcases CoinQuest's blockchain integration, wallet connectivity, and
 
 ### 1. Introduction (2 minutes)
 
-**Welcome to CoinQuest!**
+**Welcome to StarRun!**
 
-"CoinQuest is a revolutionary arcade game that combines classic gameplay with cutting-edge blockchain technology. Players collect coins, complete quests, and earn real rewards through smart contracts deployed on the Stacks blockchain."
+"StarRun is a revolutionary arcade game that combines classic gameplay with cutting-edge blockchain technology. Players collect coins, complete quests, and earn real rewards through smart contracts deployed on the Stacks blockchain."
 
 **Key Features to Highlight:**
 - 🎮 Classic arcade gameplay

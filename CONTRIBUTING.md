@@ -1,6 +1,6 @@
-# 🎮 CoinQuest - Contributing Guide
+# ⭐ StarRun - Contributing Guide
 
-Thank you for your interest in contributing to CoinQuest! This guide will help you get started with contributing to our blockchain-powered arcade game.
+Thank you for your interest in contributing to StarRun! This guide will help you get started with contributing to our blockchain-powered arcade game.
 
 ## 🤝 How to Contribute
 
@@ -31,8 +31,8 @@ We welcome various types of contributions:
 1. **Fork the Repository**
    ```bash
    # Fork on GitHub, then clone your fork
-   git clone https://github.com/YOUR_USERNAME/coinQuest.git
-   cd coinQuest
+   git clone https://github.com/YOUR_USERNAME/StarRun.git
+   cd StarRun
    ```
 
 2. **Install Dependencies**

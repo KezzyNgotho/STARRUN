@@ -98,7 +98,7 @@ export const GameCanvas: React.FC = () => {
     }
 
     try {
-      const contractId = getContractId('CoinQuestGame');
+      const contractId = getContractId('StarRunGame');
       if (!contractId) {
         console.error('Contract not found');
         return;
@@ -120,7 +120,7 @@ export const GameCanvas: React.FC = () => {
     }
 
     try {
-      const contractId = getContractId('CoinQuestGame');
+      const contractId = getContractId('StarRunGame');
       if (!contractId) {
         console.error('Contract not found');
         return;

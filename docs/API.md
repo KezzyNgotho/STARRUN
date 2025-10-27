@@ -1,8 +1,8 @@
-# 🎮 CoinQuest - API Documentation
+# ⭐ StarRun - API Documentation
 
 ## Overview
 
-CoinQuest provides a comprehensive API for interacting with the game's smart contracts and blockchain functionality. This documentation covers all available functions, parameters, and return values.
+StarRun provides a comprehensive API for interacting with the game's smart contracts and blockchain functionality. This documentation covers all available functions, parameters, and return values.
 
 ## Base URL
 
@@ -514,4 +514,4 @@ For API support and questions:
 - **Documentation**: [docs.coinquest.com/api](https://docs.coinquest.com/api)
 - **Discord**: [discord.gg/coinquest](https://discord.gg/coinquest)
 - **Email**: api-support@coinquest.com
-- **GitHub Issues**: [github.com/KezzyNgotho/coinQuest/issues](https://github.com/KezzyNgotho/coinQuest/issues)
+- **GitHub Issues**: [github.com/KezzyNgotho/StarRun/issues](https://github.com/KezzyNgotho/StarRun/issues)

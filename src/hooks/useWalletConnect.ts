@@ -12,9 +12,9 @@ export const useWalletConnect = () => {
       throw new Error('Wallet not connected');
     }
 
-    const contractId = wallet.getContractId('CoinQuestGame');
+    const contractId = wallet.getContractId('StarRunGame');
     if (!contractId) {
-      throw new Error('CoinQuestGame contract not found');
+      throw new Error('StarRunGame contract not found');
     }
 
     return await wallet.callContract(contractId, 'submit_game_score', [score]);
@@ -25,9 +25,9 @@ export const useWalletConnect = () => {
       throw new Error('Wallet not connected');
     }
 
-    const contractId = wallet.getContractId('CoinQuestGame');
+    const contractId = wallet.getContractId('StarRunGame');
     if (!contractId) {
-      throw new Error('CoinQuestGame contract not found');
+      throw new Error('StarRunGame contract not found');
     }
 
     return await wallet.callContract(contractId, 'claim_quest_reward', [questId]);
@@ -38,9 +38,9 @@ export const useWalletConnect = () => {
       throw new Error('Wallet not connected');
     }
 
-    const contractId = wallet.getContractId('CoinQuestGame');
+    const contractId = wallet.getContractId('StarRunGame');
     if (!contractId) {
-      throw new Error('CoinQuestGame contract not found');
+      throw new Error('StarRunGame contract not found');
     }
 
     return await wallet.callContract(contractId, 'buy_lifeline', []);
@@ -68,8 +68,8 @@ export const useWalletConnect = () => {
     formatBalance,
     // Contract IDs
         contracts: {
-        CoinQuestToken: wallet.getContractId('CoinQuestToken'),
-        CoinQuestGame: wallet.getContractId('CoinQuestGame'),
+        StarRunToken: wallet.getContractId('StarRunToken'),
+        StarRunGame: wallet.getContractId('StarRunGame'),
         }
   };
 };

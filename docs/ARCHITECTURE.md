@@ -1,4 +1,4 @@
-# 🎮 CoinQuest - Architecture Documentation
+# ⭐ StarRun - Architecture Documentation
 
 ## System Architecture
 

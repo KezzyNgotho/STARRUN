@@ -1,15 +1,15 @@
-# 🎮 CoinQuest - Blockchain-Powered Arcade Game
+# ⭐ StarRun - Blockchain-Powered Arcade Game
 
 <div align="center">
 
-![CoinQuest Logo](https://img.shields.io/badge/CoinQuest-🎮-blue?style=for-the-badge&logo=gamepad)
+![StarRun Logo](https://img.shields.io/badge/StarRun-⭐-blue?style=for-the-badge&logo=gamepad)
 ![Stacks](https://img.shields.io/badge/Stacks-Blockchain-green?style=for-the-badge&logo=bitcoin)
 ![React](https://img.shields.io/badge/React-18+-blue?style=for-the-badge&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5+-blue?style=for-the-badge&logo=typescript)
 
 **A revolutionary arcade game that combines classic gameplay with cutting-edge blockchain technology**
 
-[🚀 Live Demo](https://coinquest-demo.vercel.app) | [📖 Documentation](https://docs.coinquest.com) | [🎯 Play Now](https://play.coinquest.com)
+[🚀 Live Demo](https://starrun-demo.vercel.app) | [📖 Documentation](https://docs.starrun.com) | [🎯 Play Now](https://play.starrun.com)
 
 </div>
 
@@ -17,7 +17,7 @@
 
 ## 🌟 Overview
 
-CoinQuest is a next-generation arcade game that seamlessly integrates blockchain technology to create an immersive gaming experience. Players collect coins, complete quests, and earn real rewards through smart contracts deployed on the Stacks blockchain.
+StarRun is a next-generation arcade game that seamlessly integrates blockchain technology to create an immersive gaming experience. Players collect coins, complete quests, and earn real rewards through smart contracts deployed on the Stacks blockchain.
 
 ### ✨ Key Features
 
@@ -45,8 +45,8 @@ graph TB
     
     subgraph "Blockchain Layer"
         E[Stacks Network] --> F[Smart Contracts]
-        F --> G[CoinQuestToken Contract]
-        F --> H[CoinQuestGame Contract]
+        F --> G[StarRunToken Contract]
+        F --> H[StarRunGame Contract]
     end
     
     subgraph "Wallet Integration"
@@ -153,7 +153,7 @@ graph LR
 ## 📁 Project Structure
 
 ```
-coinQuest-react/
+StarRun-react/
 ├── 📁 public/                 # Static assets
 │   ├── 📁 assets/             # Game assets (sprites, sounds, etc.)
 │   ├── 📁 scripts/            # Game logic and wallet bridge
@@ -199,8 +199,8 @@ coinQuest-react/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/KezzyNgotho/coinQuest.git
-   cd coinQuest
+   git clone https://github.com/KezzyNgotho/StarRun.git
+   cd StarRun
    ```
 
 2. **Install dependencies**
@@ -237,8 +237,8 @@ coinQuest-react/
 ### 🎯 Smart Contracts (Already Deployed!)
 
 **✅ Live on Stacks Testnet:**
-- **CoinQuestToken**: `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.CoinQuestToken`
-- **CoinQuestGame**: `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.CoinQuestGame`
+- **StarRunToken**: `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.StarRunToken`
+- **StarRunGame**: `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.StarRunGame`
 
 **🔍 View on Explorer:**
 - [Hiro Explorer - Testnet](https://explorer.stacks.co/?chain=testnet)
@@ -250,16 +250,16 @@ coinQuest-react/
 clarinet console
 
 # Test token info
-(contract-call? .CoinQuestToken get_token_info)
+(contract-call? .StarRunToken get_token_info)
 
 # Initialize game contract
-(contract-call? .CoinQuestGame initialize_with_game_token)
+(contract-call? .StarRunGame initialize_with_game_token)
 
 # Submit a game score
-(contract-call? .CoinQuestGame submit_game_score u150)
+(contract-call? .StarRunGame submit_game_score u150)
 
 # Check user stats
-(contract-call? .CoinQuestGame get_user_stats 'ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1)
+(contract-call? .StarRunGame get_user_stats 'ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1)
 ```
 
 ---
@@ -270,7 +270,7 @@ clarinet console
 
 Our simplified architecture uses **2 core contracts** instead of multiple complex contracts:
 
-#### 1. **CoinQuestToken** (`CoinQuestToken.clar`)
+#### 1. **StarRunToken** (`StarRunToken.clar`)
 **Purpose**: ERC20-like token for in-game currency
 
 **Key Functions:**
@@ -280,7 +280,7 @@ Our simplified architecture uses **2 core contracts** instead of multiple comple
 - `get_balance(owner)` - Get user token balance
 - `get_total_supply()` - Get total token supply
 
-#### 2. **CoinQuestGame** (`CoinQuestGame.clar`)
+#### 2. **StarRunGame** (`StarRunGame.clar`)
 **Purpose**: Main game logic, quests, and rewards
 
 **Key Functions:**
@@ -319,8 +319,8 @@ sequenceDiagram
 
 | Contract | Address | Purpose |
 |----------|---------|---------|
-| **CoinQuestToken** | `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.CoinQuestToken` | Token management |
-| **CoinQuestGame** | `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.CoinQuestGame` | Game logic & quests |
+| **StarRunToken** | `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.StarRunToken` | Token management |
+| **StarRunGame** | `ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1.StarRunGame` | Game logic & quests |
 
 ---
 
@@ -539,7 +539,7 @@ npm run preview
 2. **Deploy to Server**
    ```bash
    # Copy dist/ folder to web server
-   scp -r dist/ user@server:/var/www/coinquest/
+   scp -r dist/ user@server:/var/www/starrun/
    ```
 
 ### Contract Deployment
@@ -611,18 +611,18 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 ### Additional Resources
 
-- [📖 Full Documentation](https://docs.coinquest.com)
-- [🎮 Game Guide](https://docs.coinquest.com/game-guide)
-- [🔗 API Reference](https://docs.coinquest.com/api)
-- [🎯 Tutorials](https://docs.coinquest.com/tutorials)
-- [❓ FAQ](https://docs.coinquest.com/faq)
+- [📖 Full Documentation](https://docs.starrun.com)
+- [🎮 Game Guide](https://docs.starrun.com/game-guide)
+- [🔗 API Reference](https://docs.starrun.com/api)
+- [🎯 Tutorials](https://docs.starrun.com/tutorials)
+- [❓ FAQ](https://docs.starrun.com/faq)
 
 ### Community
 
-- [💬 Discord](https://discord.gg/coinquest)
-- [🐦 Twitter](https://twitter.com/coinquest)
-- [📺 YouTube](https://youtube.com/coinquest)
-- [📰 Blog](https://blog.coinquest.com)
+- [💬 Discord](https://discord.gg/starrun)
+- [🐦 Twitter](https://twitter.com/starrun)
+- [📺 YouTube](https://youtube.com/starrun)
+- [📰 Blog](https://blog.starrun.com)
 
 ---
 
@@ -645,17 +645,17 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 Need help? We're here for you!
 
-- **📧 Email**: support@coinquest.com
-- **💬 Discord**: [Join our community](https://discord.gg/coinquest)
-- **🐛 Issues**: [Report bugs](https://github.com/KezzyNgotho/coinQuest/issues)
-- **💡 Ideas**: [Request features](https://github.com/KezzyNgotho/coinQuest/discussions)
+- **📧 Email**: support@starrun.com
+- **💬 Discord**: [Join our community](https://discord.gg/starrun)
+- **🐛 Issues**: [Report bugs](https://github.com/KezzyNgotho/StarRun/issues)
+- **💡 Ideas**: [Request features](https://github.com/KezzyNgotho/StarRun/discussions)
 
 ---
 
 <div align="center">
 
-**Made with ❤️ by the CoinQuest Team**
+**Made with ❤️ by the StarRun Team**
 
-[⭐ Star this repo](https://github.com/KezzyNgotho/coinQuest) | [🐦 Follow us](https://twitter.com/coinquest) | [💬 Join Discord](https://discord.gg/coinquest)
+[⭐ Star this repo](https://github.com/KezzyNgotho/StarRun) | [🐦 Follow us](https://twitter.com/starrun) | [💬 Join Discord](https://discord.gg/starrun)
 
 </div>

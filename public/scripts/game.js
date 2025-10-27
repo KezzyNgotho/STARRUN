@@ -1,10 +1,213 @@
-// Initialize global variables
-var highScore = Number(localStorage.getItem("highScore")) || 0;
-var myCoins = Number(localStorage.getItem("myCoins")) || 0;
+// Object Pool for better memory management
+class ObjectPool {
+  constructor(createFn, resetFn, initialSize = 10) {
+    this.createFn = createFn;
+    this.resetFn = resetFn;
+    this.pool = [];
+    this.active = [];
+    
+    // Pre-create objects
+    for (let i = 0; i < initialSize; i++) {
+      this.pool.push(this.createFn());
+    }
+  }
+  
+  get() {
+    let obj;
+    if (this.pool.length > 0) {
+      obj = this.pool.pop();
+    } else {
+      obj = this.createFn();
+    }
+    this.active.push(obj);
+    return obj;
+  }
+  
+  release(obj) {
+    const index = this.active.indexOf(obj);
+    if (index > -1) {
+      this.active.splice(index, 1);
+      this.resetFn(obj);
+      this.pool.push(obj);
+    }
+  }
+  
+  releaseAll() {
+    while (this.active.length > 0) {
+      this.release(this.active[0]);
+    }
+  }
+  
+  getActiveCount() {
+    return this.active.length;
+  }
+  
+  getPoolSize() {
+    return this.pool.length;
+  }
+}
+
+// Performance monitoring
+let lastFpsTime = 0;
+let currentFPS = 0;
+let frameTimeHistory = [];
+const MAX_FRAME_HISTORY = 60;
+
+function updatePerformanceStats() {
+  frameCount++;
+  const now = performance.now();
+  
+  if (now - lastFpsTime >= 1000) {
+    currentFPS = frameCount;
+    frameCount = 0;
+    lastFpsTime = now;
+    
+    // Update FPS display if element exists
+    const fpsElement = document.getElementById('fpsCounter');
+    if (fpsElement) {
+      fpsElement.textContent = `FPS: ${currentFPS}`;
+    }
+    
+    // Update object count display
+    const objectElement = document.getElementById('objectCount');
+    if (objectElement && obstaclePool && coinPool && powerUpPool) {
+      const totalObjects = objects.length;
+      const activeObstacles = obstaclePool.getActiveCount();
+      const activeCoins = coinPool.getActiveCount();
+      const activePowerUps = powerUpPool.getActiveCount();
+      objectElement.textContent = `Objects: ${totalObjects} (O:${activeObstacles} C:${activeCoins} P:${activePowerUps})`;
+    }
+  }
+  
+  // Track frame times
+  if (window.gameFrameTime) {
+    const frameTime = now - window.gameFrameTime;
+    frameTimeHistory.push(frameTime);
+    if (frameTimeHistory.length > MAX_FRAME_HISTORY) {
+      frameTimeHistory.shift();
+    }
+  }
+}
+
+function getAverageFrameTime() {
+  if (frameTimeHistory.length === 0) return 0;
+  return frameTimeHistory.reduce((a, b) => a + b, 0) / frameTimeHistory.length;
+}
+
+// Initialize pools after GameObject class is defined
+function initializeObjectPools() {
+  obstaclePool = new ObjectPool(
+    () => new GameObject(barriersSprites[0], 0, 0, false),
+    (obj) => {
+      obj.x = 0;
+      obj.y = 0;
+      obj.dead = false;
+      obj.kicked = false;
+      obj.topBarrier = false;
+      obj.isCoin = false;
+      obj.isShield = false;
+      obj.isBooster = false;
+      obj.sizeCoef = 1;
+      obj.randDist = 0;
+      obj.rainFall = false;
+      obj.rainSpeed = 0;
+    },
+    15
+  );
+  
+  coinPool = new ObjectPool(
+    () => new GameObject(CollectSprites[3], 0, 0, false),
+    (obj) => {
+      obj.x = 0;
+      obj.y = 0;
+      obj.dead = false;
+      obj.kicked = false;
+      obj.isCoin = true;
+      obj.isShield = false;
+      obj.isBooster = false;
+      obj.sizeCoef = 0.3;
+      obj.randDist = 0;
+      obj.rainFall = false;
+      obj.rainSpeed = 0;
+    },
+    20
+  );
+  
+  powerUpPool = new ObjectPool(
+    () => new GameObject(CollectSprites[0], 0, 0, false),
+    (obj) => {
+      obj.x = 0;
+      obj.y = 0;
+      obj.dead = false;
+      obj.kicked = false;
+      obj.isCoin = false;
+      obj.isShield = false;
+      obj.isBooster = false;
+      obj.isMagnet = false;
+      obj.isDoubleScore = false;
+      obj.isInvincibility = false;
+      obj.isSlowMotion = false;
+      obj.isCoinRain = false;
+      obj.powerUpType = null;
+      obj.sizeCoef = 1;
+      obj.randDist = 0;
+      obj.rainFall = false;
+      obj.rainSpeed = 0;
+    },
+    10
+  );
+}
+
+// Life system variables
+var maxLivesPerGame = 5;
+var livesUsedThisGame = Number(localStorage.getItem("livesUsedThisGame")) || 0;
+var livesRemaining = maxLivesPerGame - livesUsedThisGame;
+
+// Expose life variables globally for cross-script access
+window.maxLivesPerGame = maxLivesPerGame;
+window.livesUsedThisGame = livesUsedThisGame;
+window.livesRemaining = livesRemaining;
+
+// Life system functions
+function updateLifeDisplay() {
+  // Update the save button text to show remaining lives
+  const saveButton = document.getElementById("saveButton");
+  const saveButtonText = document.getElementById("SaveMebuttonText");
+  
+  // Use global variables for consistency
+  const remaining = window.livesRemaining || livesRemaining;
+  
+  if (saveButton && saveButtonText) {
+    if (remaining > 0) {
+      saveButtonText.innerText = `Save Me! (${remaining} left)`;
+      saveButton.style.display = "block";
+      saveButton.disabled = false;
+    } else {
+      saveButtonText.innerText = "No Lives Left";
+      saveButton.style.display = "block"; // Keep button visible but disabled
+      saveButton.disabled = true;
+    }
+  }
+}
+
+function resetLivesForNewGame() {
+  livesUsedThisGame = 0;
+  livesRemaining = maxLivesPerGame;
+  localStorage.setItem("livesUsedThisGame", livesUsedThisGame);
+  
+  // Update global variables
+  window.livesUsedThisGame = livesUsedThisGame;
+  window.livesRemaining = livesRemaining;
+  
+  updateLifeDisplay();
+}
 
 // Update display on load
 highScoreBlock.innerText = highScore;
 mainCoinBlock.innerText = myCoins;
+
+// Initialize life display
+updateLifeDisplay();
 
 window.addEventListener("resize", Resize);
 Resize();
@@ -50,8 +253,8 @@ class GameObject {
       }
 
       if (
-        (((!this.topBarrier && this.x < -1.5 * barrierWidth) ||
-          (this.topBarrier && this.x < -5 * barrierWidth) ||
+        (((!this.topBarrier && this.x < -3 * barrierWidth) ||
+          (this.topBarrier && this.x < -8 * barrierWidth) ||
           this.y < -500) &&
           !this.kicked) ||
         (this.kicked && this.x <= -5 * canvas.width) ||
@@ -87,12 +290,7 @@ class GameObject {
       (object.image.naturalWidth / object.image.naturalHeight);
     var hit = false;
 
-    // Debug collision detection
-    if (object.isCoin || object.isShield || object.isBooster) {
-      // Skip debug for collectibles
-    } else {
-      console.log('🔍 Checking collision with obstacle at', object.x, object.y);
-    }
+    // Optimized collision detection - removed debug logs for performance
 
     if (object.topBarrier) {
       if (
@@ -128,6 +326,11 @@ class GameObject {
             if (object.isCoin) {
               if (!object.kicked) {
                 coins += 1;
+                
+                // Track coin collection for achievements
+                if (window.achievementManager) {
+                  window.achievementManager.updateStats('coinsCollected', 1);
+                }
               }
               object.kicked = true;
             } else {
@@ -137,6 +340,12 @@ class GameObject {
             if (object.isShield) {
               player.shield = true;
               activeTime = shieldLevel * 82;
+              
+              // Track shield collection for achievements
+              if (window.achievementManager) {
+                window.achievementManager.updateStats('shieldsCollected', 1);
+              }
+              
               // Add power-up particles
               if (window.particleManager) {
                 window.particleManager.addPowerupParticles(object.x, object.y, 8);
@@ -146,6 +355,12 @@ class GameObject {
             if (object.isBooster) {
               player.boost = true;
               activeTime = boosterLevel * 82;
+              
+              // Track booster collection for achievements
+              if (window.achievementManager) {
+                window.achievementManager.updateStats('boostersCollected', 1);
+              }
+              
               // Add power-up particles
               if (window.particleManager) {
                 window.particleManager.addPowerupParticles(object.x, object.y, 8);
@@ -174,10 +389,16 @@ class GameObject {
             if (object.isCoin) {
               if (!object.kicked) {
                 coins += 1;
-                // Add coin collection particles
-                if (window.particleManager) {
-                  window.particleManager.addCoinParticles(object.x, object.y, 5);
-                  window.particleManager.addSparkleParticles(object.x, object.y, 3);
+                
+                // Track coin collection for achievements
+                if (window.achievementManager) {
+                  window.achievementManager.updateStats('coinsCollected', 1);
+                }
+                
+                // Add coin collection effects
+                if (window.effectsManager) {
+                  window.effectsManager.addFloatingText(object.x, object.y, '+1', '#FFD700', 14);
+                  window.effectsManager.addScreenFlash('#FFD700', 0.05);
                 }
               }
               object.kicked = true;
@@ -195,16 +416,26 @@ class GameObject {
                     Math.pow(nearbyObject.y - player.y, 2)
                   );
                   
-                  // If coin is within magnet range (150 pixels)
-                  if (distance < 150) {
-                    // Move coin towards player
-                    const magnetForce = 0.3;
+                  // If coin is within magnet range (200 pixels) - increased range
+                  if (distance < 200) {
+                    // Move coin towards player with stronger force
+                    const magnetForce = 0.5; // Increased from 0.3
                     nearbyObject.x += (player.x - nearbyObject.x) * magnetForce;
                     nearbyObject.y += (player.y - nearbyObject.y) * magnetForce;
                     
-                    // Add magnetic effect particles
-                    if (window.particleManager && Math.random() < 0.1) {
-                      window.particleManager.addSparkleParticles(nearbyObject.x, nearbyObject.y, 2);
+                    // Add magnetic effect particles more frequently
+                    if (window.particleManager && Math.random() < 0.3) { // Increased from 0.1
+                      window.particleManager.addSparkleParticles(nearbyObject.x, nearbyObject.y, 3);
+                    }
+                    
+                    // Auto-collect if very close (within 40 pixels)
+                    if (distance < 40) {
+                      coins += 1;
+                      nearbyObject.kicked = true;
+                      // Add coin collection particles
+                      if (window.particleManager) {
+                        window.particleManager.addCoinParticles(player.x, player.y, 5);
+                      }
                     }
                   }
                 }
@@ -212,7 +443,7 @@ class GameObject {
             }
             if (!object.isBooster && !object.isShield && !object.isCoin) {
               hit = true;
-              console.log('💥 HIT DETECTED! Obstacle collision at', object.x, object.y);
+              // Hit detected - obstacle collision
             }
           }
         }
@@ -893,7 +1124,7 @@ const contractABI = [
   },
 ];
 
-console.log("Stacks mode active; EVM features disabled.");
+  console.log("MetaMask mode active; using Push Chain.");
 
 // Debug: Check if particle systems are loaded
 console.log('🔍 Particle Manager:', typeof window.particleManager);
@@ -988,7 +1219,7 @@ async function finalizeGameScore() {
 	try {
 			// Ensure we only pass the most basic, serializable values
 			const scoreValue = parseInt(score.toFixed(0), 10); // Convert to integer
-			console.log('🎮 Submitting score to Stacks:', scoreValue, typeof scoreValue);
+			console.log('🎮 Submitting score to Push Chain:', scoreValue, typeof scoreValue);
 			
 			// Try to avoid serialization issues by using a different approach
 		if (typeof window.callStacksFinalize === 'function') {
@@ -998,10 +1229,10 @@ async function finalizeGameScore() {
 				
 				// Call the function without parameters to avoid serialization
 				await window.callStacksFinalize();
-				console.log('🎮 Submitted score to Stacks successfully.');
+				console.log('🎮 Submitted score to Push Chain successfully.');
 				
 				// Show success message
-				alert(`🎉 SUCCESS! Score submitted to blockchain!\n\n📊 Your score: ${scoreValue} points\n💰 Tokens earned for your achievement!\n\n🎮 Your progress has been saved on the Stacks blockchain!`);
+				alert(`Score submitted successfully.\n\nScore: ${scoreValue} points\nYour progress has been saved on Push Chain.`);
 			} else {
 				console.warn('🎮 callStacksFinalize function not available');
 				alert('❌ Blockchain function not available. Please refresh the page.');
@@ -1013,9 +1244,9 @@ async function finalizeGameScore() {
     document.getElementById("endGameButton").disabled = false;
     document.getElementById("endGamebuttonText").innerText = "END GAME";
 		}
-  // EVM path removed; using Stacks only
+  // Using MetaMask and Push Chain
 }
-// Claim last run rewards via MetaMask contract
+// Claim last run rewards via Push Chain
 async function claimLastRun() {
   try {
     const lCoins = localStorage.getItem("lastRunCoins") || "0";
@@ -1034,10 +1265,10 @@ async function claimLastRun() {
 				
 				// Call the function without parameters to avoid serialization
 				await window.callStacksClaim();
-				console.log('🎮 Claimed via Stacks successfully.');
+				console.log('🎮 Claimed via Push Chain successfully.');
 				
 				// Show success message
-				alert(`🎉 SUCCESS! Quest reward claimed!\n\n🏆 Quest ID: ${questId}\n💰 Reward tokens added to your balance!\n\n🎮 Your achievement has been recorded on the blockchain!`);
+				alert(`Quest reward claimed successfully.\n\nQuest ID: ${questId}\nReward tokens added to your balance.`);
 			} else {
 				console.warn('🎮 callStacksClaim function not available');
 				alert('❌ Blockchain function not available. Please refresh the page.');
@@ -1076,19 +1307,25 @@ async function claimLastRun() {
   }
 }
 async function buyLifeLine() {
+  // Check if lives are available
+  if (window.livesRemaining <= 0) {
+    alert("❌ No more lives remaining! You can buy up to 5 lives per game.");
+    return;
+  }
+  
   // Disable the button and change text to "Loading..."
   document.getElementById("saveButton").disabled = true;
   document.getElementById("SaveMebuttonText").innerText = "Loading...";
 
 	try {
-		// If lifeline maps to a Stacks function, call here; else fallback to in-game coins
+		// If lifeline maps to blockchain function, call here; else fallback to in-game coins
 		if (typeof window.callStacksBuyLife === 'function') {
 			console.log('🎮 callStacksBuyLife function found, calling...');
 			await window.callStacksBuyLife([]);
-			console.log('🎮 Lifeline purchased on Stacks successfully.');
-			
-			// Show success message
-			alert(`🎉 SUCCESS! Lifeline purchased!\n\n💊 Extra life added to your game!\n💰 Cost: 10 COINQ tokens\n\n🎮 Your lifeline has been recorded on the blockchain!`);
+		console.log('🎮 Lifeline purchased on Push Chain successfully.');
+		
+		// Show success message
+		alert(`Lifeline purchased successfully.\n\nExtra life added to your game.\nCost: 10 STAR tokens\nLives remaining: ${window.livesRemaining - 1}`);
 			
 			coinSound.play();
 			saveMe();
@@ -1096,9 +1333,9 @@ async function buyLifeLine() {
 			console.log('🎮 Using in-game coins for lifeline.');
 			try { payForLife(); } catch(e) { console.log('payForLife not available'); }
 		}
-	} catch(e) { console.log('Stacks buyLife error', e); }
+	} catch(e) { console.log('Push Chain buyLife error', e); }
 	document.getElementById("saveButton").disabled = false;
-	document.getElementById("SaveMebuttonText").innerText = "Save Me!";
+	updateLifeDisplay(); // Use the new display function
 	return;
 
   console.log("Provider:", provider);
@@ -1118,7 +1355,7 @@ async function buyLifeLine() {
   } finally {
     // Re-enable the button and restore the original text
     document.getElementById("saveButton").disabled = false;
-    document.getElementById("SaveMebuttonText").innerText = "Save Me!";
+    updateLifeDisplay(); // Use the new display function
   }
 }
 
@@ -1200,11 +1437,11 @@ function initializePlayer() {
   }
   
   player = new GameObject(
-    runSprites[0],
-    0.2 * canvas.width,
-    canvas.height - wrapperBlock.offsetHeight / 2.5,
-    true
-  );
+  runSprites[0],
+  0.2 * canvas.width,
+  canvas.height - wrapperBlock.offsetHeight / 2.5,
+  true
+);
   
   return true;
 }
@@ -1245,8 +1482,8 @@ function initializePlayerAnimation() {
     }
     
     window.playerAnimateInterval = setInterval(() => {
-      animate(player, runSprites);
-    }, 75);
+  animate(player, runSprites);
+}, 75);
     
     console.log("Player animation initialized");
     return true;
@@ -1309,33 +1546,58 @@ function initializeBackgrounds() {
   // Initialize bg array if not already done
   if (!window.bg) {
     window.bg = [
-      new Bg(bgSprites[0], 0, 0.1),
-      new Bg(bgSprites[0], canvas.height * bgRatio, 0.1),
+  new Bg(bgSprites[0], 0, 0.1),
+  new Bg(bgSprites[0], canvas.height * bgRatio, 0.1),
 
-      new Bg(bgSprites[7], 0, 0.4),
-      new Bg(bgSprites[7], canvas.height * bgRatio, 0.4),
+  new Bg(bgSprites[7], 0, 0.4),
+  new Bg(bgSprites[7], canvas.height * bgRatio, 0.4),
 
-      new Bg(bgSprites[6], 0, 1.2),
-      new Bg(bgSprites[6], canvas.height * bgRatio, 1.2),
-    ];
+  new Bg(bgSprites[6], 0, 1.2),
+  new Bg(bgSprites[6], canvas.height * bgRatio, 1.2),
+];
   }
-  
+
   // Initialize fg array if not already done
   if (!window.fg) {
     window.fg = [
-      new Bg(fgSprites[0], 0, 0.3),
-      new Bg(fgSprites[0], canvas.height * bgRatio, 0.3),
-      new Bg(fgSprites[1], 0, 1),
-      new Bg(fgSprites[1], canvas.height * bgRatio, 1),
-    ];
+  new Bg(fgSprites[0], 0, 0.3),
+  new Bg(fgSprites[0], canvas.height * bgRatio, 0.3),
+  new Bg(fgSprites[1], 0, 1),
+  new Bg(fgSprites[1], canvas.height * bgRatio, 1),
+];
   }
   
   return true;
 }
 
+// Update menu statistics display
+function updateMenuStats() {
+  try {
+    // Update games played
+    const gamesPlayedElement = document.querySelector('.gamesPlayedText');
+    if (gamesPlayedElement && window.achievementManager) {
+      gamesPlayedElement.textContent = window.achievementManager.stats.gamesPlayed;
+    }
+    
+    // Calculate and update level based on total distance
+    const levelElement = document.querySelector('.levelText');
+    if (levelElement && window.achievementManager) {
+      const totalDistance = window.achievementManager.stats.totalDistance;
+      const level = Math.floor(totalDistance / 1000) + 1; // 1 level per 1000 meters
+      levelElement.textContent = level;
+    }
+  } catch (error) {
+    console.error("Error updating menu stats:", error);
+  }
+}
+
 // Initialize game components after sprites are loaded
 function initializeGameComponents() {
   console.log("Initializing game components...");
+  
+  // Initialize object pools first
+  initializeObjectPools();
+  console.log("Object pools initialized");
   
   // Initialize backgrounds
   if (initializeBackgrounds()) {
@@ -1345,6 +1607,43 @@ function initializeGameComponents() {
   // Initialize player animation
   if (initializePlayerAnimation()) {
     console.log("Player animation initialized successfully");
+  }
+  
+  // Initialize achievement system
+  if (window.achievementManager) {
+    try {
+      window.achievementManager.updateDisplay();
+      console.log("Achievement system initialized");
+    } catch (error) {
+      console.error("Failed to initialize achievement system:", error);
+    }
+  }
+  
+  // Initialize difficulty system
+  if (window.difficultyManager) {
+    try {
+      window.difficultyManager.reset();
+      console.log("Difficulty system initialized");
+    } catch (error) {
+      console.error("Failed to initialize difficulty system:", error);
+    }
+  }
+  
+  // Initialize effects system
+  if (window.effectsManager && window.canvas && window.ctx) {
+    try {
+      window.effectsManager.init(window.canvas, window.ctx);
+      console.log("Effects system initialized");
+    } catch (error) {
+      console.error("Failed to initialize effects system:", error);
+    }
+  }
+  
+  // Initialize menu stats
+  try {
+    updateMenuStats();
+  } catch (error) {
+    console.error("Failed to update menu stats:", error);
   }
   
   console.log("Game components initialization complete");
@@ -1374,12 +1673,23 @@ function jumpBegin() {
       animate(player, jumpSprites);
     }, 100 + score / 10);
     jumping = true;
+    
+    // Track jump for achievements
+    if (window.achievementManager) {
+      window.achievementManager.updateStats('totalJumps', 1);
+    }
   }
 }
 function slideBegin() {
   if (!jumping) {
     player.slideing = true;
     slideing += 1;
+    
+    // Track slide for achievements
+    if (window.achievementManager) {
+      window.achievementManager.updateStats('totalSlides', 1);
+    }
+    
     if (slideing == 1) {
       clearInterval(window.playerAnimateInterval);
       player.image = slideSprites[0];
@@ -1507,6 +1817,12 @@ function updateUpgrades() {
 //localStorage.clear()
 //localStorage.setItem('myCoins', 10000);
 function payForLife() {
+  // Check if lives are available
+  if (window.livesRemaining <= 0) {
+    alert("❌ No more lives remaining! You can buy up to 5 lives per game.");
+    return;
+  }
+  
   if (+myCoins >= 100) {
     myCoins = +myCoins - 100;
     localStorage.setItem("myCoins", myCoins);
@@ -1562,6 +1878,12 @@ function PlayButtonActivate() {
   
   ResetGlobalVariables();
 
+  // Track game start for achievements
+  if (window.achievementManager) {
+    window.achievementManager.updateStats('gamesPlayed', 1);
+    updateMenuStats();
+  }
+
   document.addEventListener("keydown", keyRightHandler, false);
   document.addEventListener("keyup", keyLeftHandler, false);
   toggleHide(mainMenuBlock);
@@ -1588,13 +1910,13 @@ function ResetGlobalVariables() {
   
   // Check if player object exists before setting its properties
   if (player && canvas && wrapperBlock) {
-    player.x = 0.2 * canvas.width;
-    player.rise = false;
-    player.shield = false;
-    player.boostTimer = 0;
-    player.boost = false;
-    player.dead = false;
-    player.y = canvas.height - wrapperBlock.offsetHeight / 2.5;
+  player.x = 0.2 * canvas.width;
+  player.rise = false;
+  player.shield = false;
+  player.boostTimer = 0;
+  player.boost = false;
+  player.dead = false;
+  player.y = canvas.height - wrapperBlock.offsetHeight / 2.5;
   } else {
     console.error("Player object or canvas not ready for ResetGlobalVariables");
     // Try to initialize player if it doesn't exist
@@ -1663,7 +1985,22 @@ function GameOver() {
               HIandRecord.innerText = "HighScore: " + highScore;
             }
             if (player.rise) {
+              // Only hide Save Me button if no lives remaining
+              if (typeof window.livesRemaining !== 'undefined' && window.livesRemaining <= 0) {
               saveMeBlock.classList.add("hide");
+              } else {
+                // Show Save Me button and update display
+                saveMeBlock.classList.remove("hide");
+                if (typeof updateLifeDisplay === 'function') {
+                  updateLifeDisplay();
+                }
+              }
+            } else {
+              // Player died normally, show Save Me button if lives available
+              saveMeBlock.classList.remove("hide");
+              if (typeof updateLifeDisplay === 'function') {
+                updateLifeDisplay();
+              }
             }
             updateAchives();
           }, 80);
@@ -1758,6 +2095,10 @@ function Start() {
   fpsInterval = 1000 / 60;
   then = Date.now();
   startTime = then;
+  
+  // Reset lives for new game
+  resetLivesForNewGame();
+  
   Update();
 }
 
@@ -1779,11 +2120,15 @@ function pushRandomCoin(pos, newCoin = true) {
       y = canvas.height - wrapperBlock.offsetHeight / 3.1;
     }
     if (newCoin) {
-      objects.push(new GameObject(barriersSprites[0], x, y, false));
+      // Use coin pool for better performance
+      const coin = coinPool.get();
+      coin.x = x;
+      coin.y = y;
+      coin.image = CollectSprites[3];
+      coin.isCoin = true;
+      coin.sizeCoef = 0.3;
+      objects.push(coin);
     }
-    objects.at(-1).image = CollectSprites[3];
-    objects.at(-1).isCoin = true;
-    objects.at(-1).sizeCoef = 0.3;
   }
 }
 function Update() {
@@ -1798,26 +2143,34 @@ function Update() {
   if (elapsed > fpsInterval) {
     then = now - (elapsed % fpsInterval);
 
+    // Performance monitoring
+    if (window.performance && window.performance.now) {
+      window.gameFrameTime = window.performance.now();
+    }
+    updatePerformanceStats();
+
     // Check if bg array is ready before using it
     if (window.bg && window.bg.length > 0) {
       for (let i = 0; i < window.bg.length - 1; i += 2) {
-        UpdateBg(i);
+      UpdateBg(i);
       }
     } else {
       // Try to initialize backgrounds if not ready
       initializeBackgrounds();
     }
 
-    if (RandomInteger(0, speed * 1.1) > speed) {
-      if (objects.length == 0 || objects.at(-1).x < canvas.width - 100) {
-        objects.push(
-          new GameObject(
-            barriersSprites[0],
-            (4 * canvas.width) / 3.1,
-            canvas.height - wrapperBlock.offsetHeight / 2.7,
-            false
-          )
-        );
+    if (RandomInteger(0, speed * 3.5) > speed) {
+      // Calculate minimum safe distance based on obstacle width
+      var minDistance = canvas.height / 3.5 * 2; // 2x obstacle width
+      var lastObstacleX = objects.length > 0 ? objects.at(-1).x : canvas.width + 200;
+      
+      if (objects.length == 0 || lastObstacleX < canvas.width - minDistance) {
+        // Use object pool for better performance
+        const obstacle = obstaclePool.get();
+        obstacle.x = canvas.width + 200;
+        obstacle.y = canvas.height - wrapperBlock.offsetHeight / 2.7;
+        obstacle.image = barriersSprites[0];
+        objects.push(obstacle);
         var randomBarrier = RandomInteger(1, 8);
         switch (randomBarrier) {
           case 1:
@@ -1920,8 +2273,8 @@ function Update() {
                     objects.at(-1).isCoinRain = true;
                     objects.at(-1).sizeCoef = 0.4;
                     objects.at(-1).powerUpType = 'coinRain';
-                    break;
-                }
+              break;
+            }
                 objects.at(-1).y =
                   RandomInteger(0, 1) == 1
                     ? canvas.height - wrapperBlock.offsetHeight / 2.5
@@ -1939,16 +2292,27 @@ function Update() {
 
     var isDead = false;
 
-    for (var i = 0; i < objects.length; i++) {
+    // Optimized object cleanup using pools
+    for (let i = objects.length - 1; i >= 0; i--) {
       objects[i].Update(i);
 
       if (objects[i].dead) {
+        // Release object back to appropriate pool
+        if (objects[i].isCoin) {
+          coinPool.release(objects[i]);
+        } else if (objects[i].isShield || objects[i].isBooster || 
+                   objects[i].isMagnet || objects[i].isDoubleScore || 
+                   objects[i].isInvincibility || objects[i].isSlowMotion || 
+                   objects[i].isCoinRain) {
+          powerUpPool.release(objects[i]);
+        } else {
+          obstaclePool.release(objects[i]);
+        }
+        
+        // Remove from objects array efficiently
+        objects.splice(i, 1);
         isDead = true;
       }
-    }
-
-    if (isDead) {
-      objects.shift();
     }
 
     var hit = false;
@@ -1965,18 +2329,23 @@ function Update() {
             window.particleManager.addSparkleParticles(player.x, player.y, 6);
           }
         } else {
-          console.log('🎯 Player hit obstacle! Adding effects...');
           // Add damage particles at player position
           if (window.particleManager) {
             window.particleManager.addDamageParticles(player.x, player.y, 8);
-            console.log('💥 Damage particles added');
           }
+          
+          // Add damage effects
+          if (window.effectsManager) {
+            window.effectsManager.addFloatingText(player.x, player.y, 'HIT!', '#FF4444', 18);
+            window.effectsManager.addScreenFlash('#FF4444', 0.1);
+            window.effectsManager.addScreenShake(15, 0.3);
+          }
+          
           // Add screen shake
           if (window.screenShake) {
             window.screenShake.start(20, 0.5);
-            console.log('📳 Screen shake started');
           }
-          player.dead = true;
+        player.dead = true;
         }
       }
     }
@@ -1996,9 +2365,34 @@ function Update() {
       window.powerUpManager.update();
     }
     
+    // Update distance for achievements
+    if (window.achievementManager) {
+      window.achievementManager.updateStats('totalDistance', speed * 0.1); // Convert speed to distance
+    }
+    
+    // Update difficulty system
+    if (window.difficultyManager && window.achievementManager) {
+      const totalDistance = window.achievementManager.stats.totalDistance;
+      const difficulty = window.difficultyManager.update(totalDistance);
+      
+      // Apply difficulty scaling
+      if (window.originalSpeed === undefined) {
+        window.originalSpeed = speed;
+      }
+      
+      // Update obstacle spawn rate based on difficulty
+      window.difficultyObstacleSpawnRate = difficulty.spawnRate;
+      window.difficultyMinDistance = difficulty.minDistance;
+    }
+    
     // Update dynamic backgrounds
     if (window.dynamicBackgroundManager) {
       window.dynamicBackgroundManager.update(score, Date.now());
+    }
+    
+    // Update effects system
+    if (window.effectsManager) {
+      window.effectsManager.update(1/60);
     }
 
     player.Update();
@@ -2006,11 +2400,22 @@ function Update() {
     if (player.dead) {
       numberOfDeaths = Number(numberOfDeaths) + 1;
       localStorage.setItem("deaths", numberOfDeaths);
+      
+      // Track death for achievements
+      if (window.achievementManager) {
+        window.achievementManager.updateStats('totalDeaths', 1);
+      }
+      
       gameOver = true;
       GameOver();
     }
 
-    speed += 0.001;
+    speed += 0.0005;
+    
+    // Cap the speed to prevent game from becoming unplayable
+    if (speed > canvas.width / 50) {
+      speed = canvas.width / 50;
+    }
 
     Draw();
     Move();
@@ -2033,8 +2438,8 @@ function Draw() {
   ctx.translate(shakeOffset.x, shakeOffset.y);
   
   for (var i = 0; i < bg.length; i += 1) {
-    bg[i].image.addEventListener(
-      "load",
+    // Optimized: Direct image drawing without event listeners
+    if (bg[i].image && bg[i].image.complete) {
       ctx.drawImage(
         bg[i].image,
         0,
@@ -2045,8 +2450,8 @@ function Draw() {
         bg[i].y,
         canvas.height * bgRatio,
         canvas.height
-      )
     );
+    }
   }
 
   for (var i = 0; i < objects.length; i++) {
@@ -2065,6 +2470,11 @@ function Draw() {
     window.powerUpManager.draw(ctx);
   }
   
+  // Draw effects
+  if (window.effectsManager) {
+    window.effectsManager.draw(ctx);
+  }
+  
   if (player.boost) {
     if (player.boostTimer == 0) {
       clearInterval(window.playerAnimateInterval);
@@ -2078,8 +2488,8 @@ function Draw() {
     }
   }
   for (var i = 0; i < (player.boost ? fg.length : fg.length - 2); i += 1) {
-    fg[i].image.addEventListener(
-      "load",
+    // Optimized: Direct image drawing without event listeners
+    if (fg[i].image && fg[i].image.complete) {
       ctx.drawImage(
         fg[i].image,
         0,
@@ -2090,8 +2500,8 @@ function Draw() {
         fg[i].y,
         canvas.height * bgRatio,
         canvas.height
-      )
     );
+    }
   }
 
   if (player.shield) {
@@ -2423,17 +2833,48 @@ window.onblur = function () {
   soundOff();
 };
 
-// Expose game functions globally for HTML onclick handlers
+// Expose game functions globally for HTML onclick handlers and other scripts
 console.log('🎮 === EXPOSING GAME FUNCTIONS GLOBALLY ===');
 console.log('🎮 finalizeGameScore:', typeof finalizeGameScore);
 console.log('🎮 claimLastRun:', typeof claimLastRun);
 console.log('🎮 buyLifeLine:', typeof buyLifeLine);
+console.log('🎮 PlayButtonActivate:', typeof PlayButtonActivate);
+console.log('🎮 initializeGameComponents:', typeof initializeGameComponents);
+console.log('🎮 updateLifeDisplay:', typeof updateLifeDisplay);
+
+// Wrapper function to handle timing issues with PlayButtonActivate
+function startGame() {
+  if (typeof PlayButtonActivate === 'function') {
+    PlayButtonActivate();
+    if (window.clickSound) clickSound.play();
+    if (window.bgMusic) bgMusic.play();
+  } else {
+    console.log('PlayButtonActivate not ready yet, waiting...');
+    setTimeout(() => {
+      if (typeof PlayButtonActivate === 'function') {
+        PlayButtonActivate();
+        if (window.clickSound) clickSound.play();
+        if (window.bgMusic) bgMusic.play();
+      } else {
+        console.error('PlayButtonActivate still not available after timeout');
+      }
+    }, 100);
+  }
+}
 
 window.finalizeGameScore = finalizeGameScore;
 window.claimLastRun = claimLastRun;
 window.buyLifeLine = buyLifeLine;
+window.PlayButtonActivate = PlayButtonActivate;
+window.initializeGameComponents = initializeGameComponents;
+window.updateLifeDisplay = updateLifeDisplay;
+window.updateMenuStats = updateMenuStats;
+window.startGame = startGame;
 
 console.log('🎮 === GAME FUNCTIONS EXPOSED ===');
 console.log('🎮 window.finalizeGameScore:', typeof window.finalizeGameScore);
 console.log('🎮 window.claimLastRun:', typeof window.claimLastRun);
 console.log('🎮 window.buyLifeLine:', typeof window.buyLifeLine);
+console.log('🎮 window.PlayButtonActivate:', typeof window.PlayButtonActivate);
+console.log('🎮 window.initializeGameComponents:', typeof window.initializeGameComponents);
+console.log('🎮 window.updateLifeDisplay:', typeof window.updateLifeDisplay);

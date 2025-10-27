@@ -1,0 +1,120 @@
+import React, { useEffect } from 'react';
+import { 
+  PushUniversalWalletProvider,
+  PushUniversalAccountButton,
+  usePushWalletContext,
+  PushUI,
+} from '@pushchain/ui-kit';
+
+// Inner component that uses the wallet context
+const AppContent = () => {
+  const context = usePushWalletContext();
+  
+  useEffect(() => {
+    // Expose wallet to global scope for walletBridge.js
+    if (context?.account) {
+      window.pushWallet = context.account;
+      window.metaMaskWallet = context.account;
+    }
+    
+    // Update UI based on wallet connection state
+    const updateWalletUI = () => {
+      const connectButtons = document.querySelectorAll('.connectButton');
+      const walletStatusElements = document.querySelectorAll('#walletStatus, #walletRewardStatus, #walletStatusText');
+      
+      if (context?.account?.address) {
+        // Wallet is connected - hide connect buttons and update status
+        connectButtons.forEach(btn => {
+          if (btn.classList.contains('walletDisconnected')) {
+            btn.classList.add('hide');
+          }
+        });
+        
+        walletStatusElements.forEach(el => {
+          if (el) {
+            el.textContent = 'Connected';
+            el.classList.add('connected');
+            el.classList.remove('disconnected');
+          }
+        });
+        
+        // Show wallet address
+        const walletAddressText = document.getElementById('walletAddressText');
+        if (walletAddressText && context.account.address) {
+          const shortAddress = `${context.account.address.slice(0, 6)}...${context.account.address.slice(-4)}`;
+          walletAddressText.textContent = shortAddress;
+        }
+        
+        // Update wallet status indicator
+        const walletStatusIndicator = document.getElementById('walletStatusIndicator');
+        if (walletStatusIndicator) {
+          walletStatusIndicator.classList.remove('disconnected');
+          walletStatusIndicator.classList.add('connected');
+        }
+      } else {
+        // Wallet is not connected - show connect buttons
+        connectButtons.forEach(btn => {
+          btn.classList.remove('hide');
+        });
+        
+        walletStatusElements.forEach(el => {
+          if (el) {
+            el.textContent = 'Not Connected';
+            el.classList.remove('connected');
+            el.classList.add('disconnected');
+          }
+        });
+        
+        // Hide wallet address
+        const walletAddressText = document.getElementById('walletAddressText');
+        if (walletAddressText) {
+          walletAddressText.textContent = '';
+        }
+        
+        // Update wallet status indicator
+        const walletStatusIndicator = document.getElementById('walletStatusIndicator');
+        if (walletStatusIndicator) {
+          walletStatusIndicator.classList.remove('connected');
+          walletStatusIndicator.classList.add('disconnected');
+        }
+      }
+    };
+    
+    // Update UI initially and whenever account changes
+    updateWalletUI();
+    
+    // Update UI periodically to catch changes
+    const updateInterval = setInterval(updateWalletUI, 1000);
+    
+    return () => clearInterval(updateInterval);
+  }, [context?.account]);
+  
+  return (
+    <div className="App">
+      {/* Render Push Universal Account Button - Visible for interaction */}
+      <div id="walletArea" style={{ 
+        position: 'fixed',
+        top: '10px',
+        right: '10px',
+        zIndex: 10000
+      }}>
+        <PushUniversalAccountButton />
+      </div>
+    </div>
+  );
+};
+
+function App() {
+  // Define Wallet Config
+  const walletConfig = {
+    network: PushUI.CONSTANTS.PUSH_NETWORK.TESTNET,
+  };
+
+  return (
+    <PushUniversalWalletProvider config={walletConfig}>
+      <AppContent />
+    </PushUniversalWalletProvider>
+  );
+}
+
+export default App;

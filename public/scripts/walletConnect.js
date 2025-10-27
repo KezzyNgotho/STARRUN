@@ -9,8 +9,8 @@ const USE_TESTNET = true; // ensure we prefer testnet addresses and APIs
 // Contract IDs on Stacks are of the form ADDRESS.CONTRACT_NAME
 const STACKS_DEPLOYER = 'ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1';
 const STACKS_CONTRACTS = {
-  CoinQuestToken: `${STACKS_DEPLOYER}.CoinQuestToken`,
-  CoinQuestGame: `${STACKS_DEPLOYER}.CoinQuestGame`,
+  StarRunToken: `${STACKS_DEPLOYER}.StarRunToken`,
+  StarRunGame: `${STACKS_DEPLOYER}.StarRunGame`,
 };
 
 function getStacksContractId(name) {
@@ -94,7 +94,7 @@ async function callContract(contractId, functionName, functionArgs) {
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('🚀 CoinQuest wallet system initializing...');
+  console.log('🚀 StarRun wallet system initializing...');
   
   // Check if React wallet system is available
   if (typeof window.connectWallet === 'function') {

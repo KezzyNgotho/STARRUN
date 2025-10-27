@@ -1,4 +1,4 @@
-// Dynamic Background System for CoinQuest Game
+// Dynamic Background System for StarRun Game
 class DynamicBackgroundManager {
   constructor() {
     this.currentTheme = 'day';

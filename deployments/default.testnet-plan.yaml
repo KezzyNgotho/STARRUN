@@ -9,17 +9,17 @@ plan:
     - id: 0
       transactions:
         - contract-publish:
-            contract-name: CoinQuestGame
+            contract-name: StarRunGame
             expected-sender: ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1
             cost: 136362
-            path: contracts/CoinQuestGame.clar
+            path: contracts/StarRunGame.clar
             anchor-block-only: true
             clarity-version: 1
         - contract-publish:
-            contract-name: CoinQuestToken
+            contract-name: StarRunToken
             expected-sender: ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1
             cost: 135823
-            path: contracts/CoinQuestToken.clar
+            path: contracts/StarRunToken.clar
             anchor-block-only: true
             clarity-version: 1
       epoch: "2.05"

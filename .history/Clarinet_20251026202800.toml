@@ -1,0 +1,16 @@
+[project]
+name = "starrun"
+description = "A gamified DeFi savings and quest platform built on Stacks blockchain for the Vibe Coding Hackathon"
+authors = ["StarRun Team"]
+license = "MIT"
+
+[contracts.StarRunToken]
+path = "contracts/StarRunToken.clar"
+depends_on = []
+
+[contracts.StarRunGame]
+path = "contracts/StarRunGame.clar"
+depends_on = ["StarRunToken"]
+
+[requirements]
+clarinet = ">=3.0.0"

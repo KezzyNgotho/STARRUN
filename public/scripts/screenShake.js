@@ -1,4 +1,4 @@
-// Screen Shake Effect for CoinQuest Game
+// Screen Shake Effect for StarRun Game
 class ScreenShake {
   constructor() {
     this.shakeIntensity = 0;

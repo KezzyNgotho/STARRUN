@@ -7,8 +7,8 @@ const USE_TESTNET = true;
 // Stacks contracts from deployments/Testnet.toml
 const STACKS_DEPLOYER = 'ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1';
 const STACKS_CONTRACTS = {
-  CoinQuestToken: `${STACKS_DEPLOYER}.CoinQuestToken`,
-  CoinQuestGame: `${STACKS_DEPLOYER}.CoinQuestGame`,
+  StarRunToken: `${STACKS_DEPLOYER}.StarRunToken`,
+  StarRunGame: `${STACKS_DEPLOYER}.StarRunGame`,
 };
 
 interface StacksContextType {
@@ -112,7 +112,7 @@ export const WalletStacksProvider: React.FC<StacksProviderProps> = ({ children }
       
       await new Promise<void>((resolve, reject) => {
         showConnect({
-          appDetails: { name: 'coinQuest', icon: `${window.location.origin}/favicon-32x32.png` },
+          appDetails: { name: 'StarRun', icon: `${window.location.origin}/favicon-32x32.png` },
           userSession: session,
           onFinish: () => {
             try {

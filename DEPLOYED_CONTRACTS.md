@@ -1,4 +1,4 @@
-# Deployed Contracts - CoinQuest React
+# Deployed Contracts - StarRun React
 
 ## Contract Addresses (Stacks Testnet)
 

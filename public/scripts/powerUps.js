@@ -1,4 +1,4 @@
-// Enhanced Power-Up System for CoinQuest Game
+// Enhanced Power-Up System for StarRun Game
 class PowerUpManager {
   constructor() {
     this.activePowerUps = new Map();

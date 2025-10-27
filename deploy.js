@@ -1,4 +1,4 @@
-// coinQuest - Stacks Contract Deployment Script
+// StarRun - Stacks Contract Deployment Script
 // Using Clarinet SDK for deployment
 
 import { Clarinet, Tx, Chain, Account, types } from '@hirosystems/clarinet-sdk';
@@ -11,10 +11,10 @@ import {
 } from '@stacks/transactions';
 
 // Contract configuration
-const CONTRACT_NAME = 'coin-quest';
-const CONTRACT_PATH = './contracts/coin-quest.clar';
-const TRAIT_CONTRACT_NAME = 'coin-quest-trait';
-const TRAIT_CONTRACT_PATH = './contracts/coin-quest-trait.clar';
+const CONTRACT_NAME = 'star-run';
+const CONTRACT_PATH = './contracts/star-run.clar';
+const TRAIT_CONTRACT_NAME = 'star-run-trait';
+const TRAIT_CONTRACT_PATH = './contracts/star-run-trait.clar';
 
 // Network configuration
 const testnet = new StacksTestnet({
@@ -28,7 +28,7 @@ const mainnet = new StacksMainnet({
 // Deploy contract to testnet
 async function deployToTestnet(privateKey) {
   try {
-    console.log('🚀 Deploying coinQuest contracts to Stacks Testnet...');
+    console.log('🚀 Deploying StarRun contracts to Stacks Testnet...');
     
     // Get address from private key
     const address = getAddressFromPrivateKey(privateKey, TransactionVersion.Testnet);
@@ -136,7 +136,7 @@ async function deployCoinQuest() {
     const testPassed = await testContract(deployment.contractAddress, privateKey);
     
     if (testPassed) {
-      console.log('🎉 coinQuest deployment successful!');
+      console.log('🎉 StarRun deployment successful!');
       console.log('📋 Next steps:');
       console.log(`1. Update CONTRACT_ADDRESS in scripts/contract.js to: ${deployment.contractAddress}`);
       console.log('2. Test the game with Stacks Wallet');

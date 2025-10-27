@@ -113,29 +113,51 @@ loader.start();
 if ('mediaSession' in navigator) {
 }
 loader.addCompletionListener(() => {
-  window.addEventListener('load', function () {
-    if (pageMuted){
-      autoMute()
-    }
-    if (( 'ontouchstart' in window ) ||
-    ( navigator.maxTouchPoints > 0 ) ||
-    ( navigator.msMaxTouchPoints > 0 )){
-      rightButtonsBlock.classList.remove('hide')
-      leftButtonsBlock.classList.remove('hide')
-    }
-    for (var i; i < mainBgBlocks.length; i += 1){
-      mainBgBlocks[i].style.backgroundImage = 'stuff/bg.png'
-    }
-    for (var i; i < smallBtnBlocks.length; i += 1){
-      smallBtnBlocks[i].style.backgroundImage = 'stuff/bg.png'
-    }    toggleHide(mainMenuBlock)
-    toggleHide(loaderBlock)
-    toggleHide(controlBlock)
-    bgRatio = bgSprites[0].naturalWidth / bgSprites[0].naturalHeight;
-    
-    // Initialize game components after sprites are loaded
-    initializeGameComponents();
-    
-    gameInit()
-  }) 
+  console.log('🎮 Loader completed, starting initialization...');
+  
+  // Start our slow loading simulation instead of immediately hiding
+  if (typeof simulateLoadingProgress === 'function') {
+    console.log('✅ Starting simulateLoadingProgress...');
+    simulateLoadingProgress();
+  } else {
+    console.log('⚠️ simulateLoadingProgress not found, using fallback...');
+    // Fallback to original behavior if our function isn't available
+    window.addEventListener('load', function () {
+      console.log('🎮 Fallback loader initialization...');
+      
+      if (pageMuted){
+        autoMute()
+      }
+      if (( 'ontouchstart' in window ) ||
+      ( navigator.maxTouchPoints > 0 ) ||
+      ( navigator.msMaxTouchPoints > 0 )){
+        rightButtonsBlock.classList.remove('hide')
+        leftButtonsBlock.classList.remove('hide')
+      }
+      for (var i = 0; i < mainBgBlocks.length; i += 1){
+        mainBgBlocks[i].style.backgroundImage = 'stuff/bg.png'
+      }
+      for (var i = 0; i < smallBtnBlocks.length; i += 1){
+        smallBtnBlocks[i].style.backgroundImage = 'stuff/bg.png'
+      }    
+      // Show main menu and hide loader (don't toggle, set explicitly)
+      if (typeof mainMenuBlock !== 'undefined') {
+        mainMenuBlock.classList.remove('hide');
+        console.log('✅ Main menu shown via fallback');
+      }
+      if (typeof loaderBlock !== 'undefined') {
+        loaderBlock.classList.add('hide');
+        console.log('✅ Loader hidden via fallback');
+      }
+      if (typeof controlBlock !== 'undefined') {
+        controlBlock.classList.add('hide');
+      }
+      bgRatio = bgSprites[0].naturalWidth / bgSprites[0].naturalHeight;
+      
+      // Initialize game components after sprites are loaded
+      initializeGameComponents();
+      
+      gameInit()
+    }) 
+  }
 })

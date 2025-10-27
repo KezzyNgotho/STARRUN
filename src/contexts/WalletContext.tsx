@@ -13,8 +13,8 @@ if ((window as any).StacksProvider && !(window as any).StacksProviderConflictHan
 // Stacks contracts from deployments/Testnet.toml
 const STACKS_DEPLOYER = 'ST18YM565C2RG5W8DFDT5W577YMG5QSAKVRG0MGV1';
 const STACKS_CONTRACTS = {
-  CoinQuestToken: `${STACKS_DEPLOYER}.CoinQuestToken`,
-  CoinQuestGame: `${STACKS_DEPLOYER}.CoinQuestGame`,
+  StarRunToken: `${STACKS_DEPLOYER}.StarRunToken`,
+  StarRunGame: `${STACKS_DEPLOYER}.StarRunGame`,
 };
 
 // Types imported from ../types/wallet
@@ -233,7 +233,7 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
           const userSession = await new Promise((resolve, reject) => {
             showConnect({
               appDetails: {
-                name: 'CoinQuest',
+                name: 'StarRun',
                 icon: `${window.location.origin}/favicon-32x32.png`,
               },
               redirectTo: window.location.origin,
@@ -458,7 +458,7 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
       modalContent.innerHTML = `
         <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 50%; margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: bold;">X</div>
         <h2 style="margin: 0 0 15px 0; color: #1f2937; font-size: 24px;">Xverse Wallet Required</h2>
-        <p style="margin: 0 0 30px 0; color: #6b7280; font-size: 16px; line-height: 1.5;">To connect your wallet and play coinQuest, please install the Xverse browser extension.</p>
+        <p style="margin: 0 0 30px 0; color: #6b7280; font-size: 16px; line-height: 1.5;">To connect your wallet and play StarRun, please install the Xverse browser extension.</p>
         <a href="https://xverse.app/" target="_blank" style="
           display: inline-block;
           padding: 16px 32px;
